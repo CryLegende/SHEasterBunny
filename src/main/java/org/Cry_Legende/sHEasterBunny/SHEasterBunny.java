@@ -91,7 +91,6 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new PlaceholderHook(this).register();
-            getLogger().info("PlaceholderAPI hook enregistre !");
         } else {
             getLogger().warning("PlaceholderAPI non trouve. Le hook ne sera pas enregistre.");
         }
