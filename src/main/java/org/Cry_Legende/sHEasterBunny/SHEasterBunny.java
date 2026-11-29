@@ -7,8 +7,6 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
-import org.bukkit.Registry;
-import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
@@ -38,7 +36,6 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -348,21 +345,6 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
         return name == null ? null : Bukkit.getWorld(name);
     }
 
-    /** Son lu en config : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup). */
-    static Sound sound(String raw) {
-        if (raw == null || raw.isBlank()) return null;
-        String s = raw.trim();
-        if (s.indexOf(':') >= 0 || s.indexOf('.') >= 0) {
-            NamespacedKey key = NamespacedKey.fromString(s.toLowerCase(Locale.ROOT));
-            return key == null ? null : Registry.SOUND_EVENT.get(key);
-        }
-        try {
-            return (Sound) Sound.class.getField(s.toUpperCase(Locale.ROOT)).get(null);
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            return null;
-        }
-    }
-
     private Location getValidSpawnLocation(World world) {
         double configMinX = config.getDouble("spawn-zone.min-x");
         double configMaxX = config.getDouble("spawn-zone.max-x");
@@ -458,10 +440,11 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
         rabbit.setCustomNameVisible(true);
         spawnedRabbits.add(rabbit.getUniqueId().toString());
 
-        Sound s = sound(config.getString("spawn-sound"));
-        if (s != null) {
-            world.playSound(spawnLocation, s, 1.0f, 1.0f);
-        } else {
+        String texteSpawn = config.getString("spawn-sound", "ENTITY_ITEM_PICKUP 1 1");
+        Son sonSpawn = Son.lire(texteSpawn);
+        if (sonSpawn != null) {
+            sonSpawn.jouer(spawnLocation);
+        } else if (!Son.muet(texteSpawn)) {
             getLogger().warning("Son de spawn invalide dans la config.");
         }
 
@@ -529,11 +512,15 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
             }
         }
 
-        Sound cs = sound(config.getString("click-sound"));
-        if (cs != null) {
-            loc.getWorld().playSound(loc, cs, 1.0f, 1.0f);
-        } else {
-            getLogger().warning("Son de clic invalide dans la config.");
+        // Le résultat n'est entendu que par celui qui a cliqué : récompense (grande pour le lapin doré), refus si la limite du jour est atteinte
+        String cleSon = !rewardsAllowed ? "limit-sound" : isGolden ? "golden-click-sound" : "click-sound";
+        String texteSon = config.getString(cleSon, !rewardsAllowed ? "ENTITY_VILLAGER_NO 0.6 1"
+            : isGolden ? "UI_TOAST_CHALLENGE_COMPLETE 0.5 1" : "ENTITY_PLAYER_LEVELUP 0.5 1");
+        Son sonClic = Son.lire(texteSon);
+        if (sonClic != null) {
+            sonClic.jouer(player);
+        } else if (!Son.muet(texteSon)) {
+            getLogger().warning("Son de clic invalide dans la config (" + cleSon + ").");
         }
 
         try {

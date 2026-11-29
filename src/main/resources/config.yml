@@ -51,11 +51,18 @@ commands:
   - "give %player% carrot 1"
   - "xp add %player% 5 points"
 
-# Son à jouer lors du clic sur un lapin (nom de l’énumération Sound)
-click-sound: ENTITY_FIREWORK_ROCKET_BLAST
+# Sons : « NOM [volume] [hauteur] » (nom de l’énumération Sound ou clé minecraft:...), vide ou none = muet.
+# Son du lapin attrapé, entendu seulement par celui qui l’attrape
+click-sound: "ENTITY_PLAYER_LEVELUP 0.5 1"
 
-# Son à jouer lors de l’apparition d’un lapin
-spawn-sound: ENTITY_ITEM_PICKUP
+# Son du lapin doré attrapé, entendu seulement par celui qui l’attrape
+golden-click-sound: "UI_TOAST_CHALLENGE_COMPLETE 0.5 1"
+
+# Son d’un lapin attrapé après la limite du jour (pas de récompense), entendu seulement par celui qui l’attrape
+limit-sound: "ENTITY_VILLAGER_NO 0.6 1"
+
+# Son de l’apparition d’un lapin (son du monde, entendu autour du lapin)
+spawn-sound: "ENTITY_ITEM_PICKUP 1 1"
 
 # Particule à afficher lors de la disparition du lapin (nom de l’énumération Particle)
 particle: CLOUD
