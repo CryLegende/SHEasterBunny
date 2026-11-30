@@ -24,10 +24,10 @@ Utilisé sur : **Opale**.
 
 ## Commandes
 
-| Commande | Description | Permission |
-|---|---|---|
-| `/sheasterbunny reload` | Relit `config.yml` et `messages.yml` (zone, intervalle, limite du jour, récompenses, textes). Si un fichier est invalide, l'ancienne configuration reste active ; `data.yml` n'est pas touché. | `sheasterbunny.admin.reload` |
-| `/sheasterbunny info <joueur>` | Lapins attrapés au total et aujourd'hui, limite et reste du jour. | `sheasterbunny.admin.info` |
+| Commande | Alias | Description | Permission |
+|---|---|---|---|
+| `/sheasterbunny reload` | — | Relit `config.yml` et `messages.yml` (zone, intervalle, limite du jour, récompenses, textes). Si un fichier est invalide, l'ancienne configuration reste active ; `data.yml` n'est pas touché. | `sheasterbunny.admin.reload` |
+| `/sheasterbunny info <joueur>` | — | Lapins attrapés au total et aujourd'hui, limite et reste du jour. | `sheasterbunny.admin.info` |
 
 Sans argument, la commande affiche les sous-commandes que l'expéditeur a le droit d'utiliser. Elle marche depuis la console.
 
@@ -46,10 +46,11 @@ Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'
 <pre>
 plugins/SHEasterBunny/
 ├── <a href="src/main/resources/config.yml">config.yml</a>     zone, intervalle, limite du jour, récompenses, sons
-└── <a href="src/main/resources/messages.yml">messages.yml</a>   textes joueurs et de la commande
+├── <a href="src/main/resources/messages.yml">messages.yml</a>   textes joueurs et de la commande
+└── <a href="src/main/resources/data.yml">data.yml</a>       lapins attrapés au total et compteur du jour par joueur, écrit par le plugin
 </pre>
 
-Si `messages.yml` n'existe pas au démarrage, il est créé à partir de l'ancienne section `messages:` de `config.yml` (textes du serveur conservés) ; cette section n'est plus lue ensuite.
+Si `messages.yml` n'existe pas au démarrage, il est créé à partir de la section `messages:` de `config.yml` quand elle s'y trouve (textes du serveur conservés) ; cette section n'est lue qu'à ce moment-là.
 
 ## Plusieurs serveurs de jeu
 
