@@ -44,7 +44,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SHEasterBunny extends JavaPlugin implements Listener {
 
     // Remplacé par /sheasterbunny reload, lu aussi depuis les fils des mondes
-    private volatile FileConfiguration config;
+    private volatile YamlConfiguration config;
+    // Listes de commandes propres au serveur : jamais complétées par les exemples du jar
+    private static final String[] CONTENT = {"commands", "golden-rabbit.commands"};
     private Messages messages;
     private BukkitTask spawnTask;
     private File dataFile;
@@ -78,8 +80,14 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         goldenKey = new NamespacedKey(this, "golden");
-        saveDefaultConfig();
-        config = getConfig();
+        try {
+            config = FichierConfig.charger(this, "config.yml", CONTENT);
+        } catch (IOException | InvalidConfigurationException e) {
+            // Fichier laissé tel quel : les valeurs du jar servent jusqu'au prochain reload
+            getLogger().severe("config.yml illisible, valeurs du jar utilisées : " + Messages.describe(e));
+            config = new YamlConfiguration();
+            config.setDefaults(Messages.jarFile(this, "config.yml"));
+        }
         messages = new Messages(this);
         messages.load();
         loadData();
@@ -137,22 +145,37 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
      * @return null si tout est rechargé, sinon le fichier et l'erreur
      */
     String reloadAll() {
+        YamlConfiguration loadedConfig;
         try {
-            new YamlConfiguration().load(new File(getDataFolder(), "config.yml"));
+            loadedConfig = FichierConfig.charger(this, "config.yml", CONTENT);
         } catch (IOException | InvalidConfigurationException e) {
-            return "config.yml : " + Messages.describe(e);
+            return named("config.yml", e);
         }
         YamlConfiguration loadedMessages;
         try {
             loadedMessages = messages.read();
         } catch (IOException | InvalidConfigurationException e) {
-            return "messages.yml : " + Messages.describe(e);
+            return named("messages.yml", e);
         }
-        reloadConfig();
-        config = getConfig();
+        config = loadedConfig;
         messages.apply(loadedMessages);
         scheduleSpawn();
         return null;
+    }
+
+    /** « fichier : erreur », sans répéter le nom du fichier que l'erreur donne déjà. */
+    private static String named(String file, Exception e) {
+        String error = Messages.describe(e);
+        return error.startsWith(file + " : ") ? error : file + " : " + error;
+    }
+
+    /**
+     * config.yml du serveur lu par {@link FichierConfig} (valeurs du jar pour les options absentes) ; Messages y lit
+     * l'ancienne section messages: au premier démarrage sans messages.yml.
+     */
+    @Override
+    public FileConfiguration getConfig() {
+        return config;
     }
 
     /** /sheasterbunny info : lapins attrapés au total et aujourd'hui par un joueur (en ligne ou non). */
@@ -176,8 +199,8 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
             "player", shown,
             "total", String.valueOf(total),
             "daily_count", String.valueOf(daily),
-            "daily_max", unlimited ? "INF" : String.valueOf(max),
-            "daily_remaining", unlimited ? "INF" : String.valueOf(Math.max(0, max - daily)));
+            "daily_max", unlimited ? messages.raw("unlimited") : String.valueOf(max),
+            "daily_remaining", unlimited ? messages.raw("unlimited") : String.valueOf(Math.max(0, max - daily)));
     }
 
     @Override
@@ -313,8 +336,8 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
         return colorize(raw)
             .replace("%player%", player.getName())
             .replace("%daily_count%", String.valueOf(dailyCount))
-            .replace("%daily_max%", maxDaily < 0 ? "INF" : String.valueOf(maxDaily))
-            .replace("%daily_remaining%", remaining < 0 ? "INF" : String.valueOf(remaining));
+            .replace("%daily_max%", maxDaily < 0 ? messages.raw("unlimited") : String.valueOf(maxDaily))
+            .replace("%daily_remaining%", remaining < 0 ? messages.raw("unlimited") : String.valueOf(remaining));
     }
 
     private boolean shouldSendDailyLimitMessage(Player player) {
@@ -460,7 +483,7 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
                 }
                 despawnTasks.remove(rid);
             }
-        }.runTaskLater(this, 10 * 60 * 20L);
+        }.runTaskLater(this, 20L * Math.max(1, config.getInt("despawn-after-seconds")));
         despawnTasks.put(rid, task);
         return true;
     }
@@ -523,11 +546,14 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
             getLogger().warning("Son de clic invalide dans la config (" + cleSon + ").");
         }
 
-        try {
-            Particle p = Particle.valueOf(config.getString("particle"));
-            loc.getWorld().spawnParticle(p, loc, 10, 0.5, 0.5, 0.5, 0.1);
-        } catch (Exception e) {
-            getLogger().warning("Particule invalide dans la config.");
+        // Nom inconnu : signalé par NomsJeu, pas de particule
+        Particle p = NomsJeu.particule(config.getString("particle"), getLogger(), "config.yml particle");
+        if (p != null) {
+            try {
+                loc.getWorld().spawnParticle(p, loc, config.getInt("particle-amount"), 0.5, 0.5, 0.5, 0.1);
+            } catch (IllegalArgumentException e) {
+                getLogger().warning("Particule invalide dans la config (elle demande des données : couleur, bloc...).");
+            }
         }
 
         if (rewardsAllowed) {
@@ -641,12 +667,12 @@ public class SHEasterBunny extends JavaPlugin implements Listener {
 
         @Override
         public String getAuthor() {
-            return plugin.getDescription().getAuthors().get(0);
+            return plugin.getPluginMeta().getAuthors().get(0);
         }
 
         @Override
         public String getVersion() {
-            return plugin.getDescription().getVersion();
+            return plugin.getPluginMeta().getVersion();
         }
 
         @Override

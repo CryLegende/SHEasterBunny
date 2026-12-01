@@ -9,6 +9,9 @@ rabbit-caught: ""
 # Mêmes variables que rabbit-caught.
 daily-limit-reached: "&7&l« &d&lEaster &8&l» &fTu as atteint la limite journaliere (&d%daily_max% lapins&7). Reviens demain."
 
+# Mis à la place de %daily_max% et %daily_remaining% quand il n'y a pas de limite du jour.
+unlimited: "INF"
+
 # /sheasterbunny
 # %subs% : sous-commandes que l'expéditeur a le droit d'utiliser.
 no-permission: "&7&l« &f&lSH &8&l» &fCommande inconnue, essayez autre chose."

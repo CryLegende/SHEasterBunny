@@ -46,6 +46,9 @@ daily-limit:
 
 custom-name: "&7Attrape-moi !"
 
+# Un lapin qui n'est pas attrapé disparaît au bout de N secondes, puis un autre apparaît.
+despawn-after-seconds: 600
+
 # Commande à exécuter lors du clic sur un lapin (s’exécute depuis la console)
 commands: 
   - "give %player% carrot 1"
@@ -66,6 +69,8 @@ spawn-sound: "ENTITY_ITEM_PICKUP 1 1"
 
 # Particule à afficher lors de la disparition du lapin (nom de l’énumération Particle)
 particle: CLOUD
+# Nombre de particules affichées.
+particle-amount: 10
 
 golden-rabbit:
   chance: 0.05

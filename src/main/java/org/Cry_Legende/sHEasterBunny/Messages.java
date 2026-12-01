@@ -40,15 +40,15 @@ final class Messages {
         }
     }
 
-    /** Lit messages.yml sans rien remplacer : à appliquer avec {@link #apply} une fois tous les fichiers relus. */
+    /**
+     * Lit messages.yml sans rien remplacer : à appliquer avec {@link #apply} une fois tous les fichiers relus. Les
+     * textes nouveaux du jar sont ajoutés au fichier du serveur.
+     */
     YamlConfiguration read() throws IOException, InvalidConfigurationException {
         if (!file.exists()) {
             migrate();
         }
-        YamlConfiguration loaded = new YamlConfiguration();
-        loaded.load(file);
-        loaded.setDefaults(defaults());
-        return loaded;
+        return FichierConfig.charger(plugin, "messages.yml");
     }
 
     void apply(YamlConfiguration loaded) {
@@ -94,13 +94,18 @@ final class Messages {
     }
 
     private YamlConfiguration defaults() {
+        return jarFile(plugin, "messages.yml");
+    }
+
+    /** Fichier livré dans le jar. */
+    static YamlConfiguration jarFile(JavaPlugin plugin, String name) {
         YamlConfiguration jar = new YamlConfiguration();
-        try (InputStream in = plugin.getResource("messages.yml")) {
+        try (InputStream in = plugin.getResource(name)) {
             if (in != null) {
                 jar.loadFromString(new String(in.readAllBytes(), StandardCharsets.UTF_8));
             }
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().warning("messages.yml livré dans le jar illisible : " + describe(e));
+            plugin.getLogger().warning(name + " livré dans le jar illisible : " + describe(e));
         }
         return jar;
     }
